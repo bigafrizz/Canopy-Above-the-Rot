@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0b1512" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+    <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+    <title>Canopy: Above the Rot</title>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas"></canvas>
+      <canvas id="label-canvas"></canvas>
+
+      <!-- Clean OtterCraft-style Center Crosshair -->
+      <div id="crosshair" class="hidden"></div>
+
+      <!-- In-game HUD -->
+      <div id="hud-layer" class="hidden">
+        <!-- Top Left: Compact Vitals & Location -->
+        <div class="hud-top-left">
+          <div class="vitals-card">
+            <div class="vital-row">
+              <span class="vital-label">HP</span>
+              <div class="vital-track"><div id="bar-hp" class="vital-fill hp"></div></div>
+              <span id="val-hp" class="vital-num">100</span>
+            </div>
+            <div class="vital-row">
+              <span class="vital-label">STM</span>
+              <div class="vital-track"><div id="bar-stm" class="vital-fill stm"></div></div>
+              <span id="val-stm" class="vital-num">100</span>
+            </div>
+            <div class="vital-row compact">
+              <span class="vital-label">FOOD</span>
+              <div class="vital-track"><div id="bar-food" class="vital-fill food"></div></div>
+              <span class="vital-label">H2O</span>
+              <div class="vital-track"><div id="bar-water" class="vital-fill water"></div></div>
+            </div>
+          </div>
+
+          <div class="status-pills">
+            <div class="pill alt-pill" id="alt-pill">ALT <strong>26m</strong> · Mother Tree</div>
+            <div class="pill wind-pill" id="wind-pill">DAY 1 · Morning</div>
+            <div class="pill gear-pill" id="gear-pill">No Glider</div>
+          </div>
+        </div>
+
+        <!-- Top Center: Resource Strip -->
+        <div class="hud-top-center">
+          <div id="resource-strip" class="resource-strip"></div>
+        </div>
+
+        <!-- Top Right: Clean Quick Actions & Minimap -->
+        <div class="hud-top-right">
+          <div class="top-right-bar">
+            <button id="btn-room-badge" class="pill room-pill hidden" title="Copy Room Code">
+              ROOM <strong id="room-code-text">---</strong>
+            </button>
+            <button id="btn-craft" class="hud-pill-btn primary" title="Craft & Mother Tree Base (C)">
+              🛠️ Craft <kbd>C</kbd>
+            </button>
+            <button id="btn-camera" class="icon-btn" title="Switch Camera View (V)">🎥</button>
+            <button id="btn-touch-toggle" class="icon-btn" title="Toggle Touch Controls">📱</button>
+            <button id="btn-sound" class="icon-btn" title="Toggle Audio">🔊</button>
+            <button id="btn-menu" class="icon-btn" title="Lobby / Menu (Esc)">☰</button>
+          </div>
+          <div class="minimap-frame">
+            <canvas id="minimap-canvas" width="156" height="156"></canvas>
+            <div class="minimap-legend">
+              <span class="dot mother"></span>Base
+              <span class="dot high"></span>High
+              <span class="dot ruin"></span>Ruin
+              <span class="dot thermal"></span>Wind
+            </div>
+          </div>
+          <div id="ping-bar" class="ping-bar">
+            <button class="ping-btn" data-ping="loot" title="Ping Loot Here">📦</button>
+            <button class="ping-btn" data-ping="help" title="Ping Need Help">⚠️</button>
+            <button class="ping-btn" data-ping="gather_home" title="Regroup at Mother Tree">🌲</button>
+          </div>
+        </div>
+
+        <!-- Toast / Event Feed -->
+        <div id="toast-feed" class="toast-feed"></div>
+
+        <!-- Contextual Action Prompt above Hotbar -->
+        <div id="interact-prompt" class="interact-prompt hidden"></div>
+
+        <!-- Bottom Center: OtterCraft-Style 1–9 Hotbar & Simplified Controls Hint -->
+        <div id="hud-bottom">
+          <div id="selected-slot-banner" class="selected-slot-banner">1 · Hands / Gather</div>
+          <div id="hotbar" class="hotbar"></div>
+          <div id="controls-hint" class="controls-hint">
+            <span><kbd>WASD</kbd> Move</span>
+            <span><kbd>Space</kbd> Jump / Glide</span>
+            <span><kbd>L-Click</kbd> Gather / Break</span>
+            <span><kbd>R-Click</kbd> / <kbd>E</kbd> Place / Use</span>
+            <span><kbd>1–9</kbd> / <kbd>Scroll</kbd> Hotbar</span>
+            <span><kbd>C</kbd> Craft</span>
+            <span><kbd>V</kbd> Camera</span>
+            <span><kbd>Esc</kbd> Menu</span>
+          </div>
+        </div>
+
+        <!-- Clean Touch Controls Overlay (Auto-enabled on Android Tablets, toggleable via 📱) -->
+        <div id="touch-controls" class="touch-controls hidden">
+          <div id="joystick-zone" class="joystick-zone">
+            <div id="joystick-base" class="joystick-base">
+              <div id="joystick-knob" class="joystick-knob"></div>
+            </div>
+            <div class="touch-hint">MOVE</div>
+          </div>
+
+          <div class="touch-action-cluster">
+            <div class="touch-row">
+              <button id="touch-btn-stealth" class="touch-mini-btn" title="Stealth Crouch">🤫 Stealth</button>
+              <button id="touch-btn-sprint" class="touch-mini-btn" title="Sprint">⚡ Sprint</button>
+            </div>
+            <div class="touch-row">
+              <button id="touch-btn-break" class="touch-big-btn gather">
+                <span class="btn-icon">⛏️</span>
+                <span class="btn-label" id="touch-gather-label">Gather</span>
+              </button>
+              <button id="touch-btn-place" class="touch-big-btn place">
+                <span class="btn-icon">🧱</span>
+                <span class="btn-label" id="touch-place-label">Place / Use</span>
+              </button>
+            </div>
+            <div class="touch-row">
+              <button id="touch-btn-jump" class="touch-wide-btn jump">
+                <span id="touch-jump-label">⬆️ Jump</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Craft / Base Stations / Shared Stash Modal Drawer -->
+      <div id="craft-modal" class="modal-backdrop hidden">
+        <div class="modal-card craft-card">
+          <div class="modal-header">
+            <div>
+              <h2>Mother Tree Workshop &amp; Crafting</h2>
+              <p id="craft-location-note" class="sub-note"></p>
+            </div>
+            <button id="btn-close-craft" class="close-btn">✕</button>
+          </div>
+          <div class="tabs">
+            <button class="tab-btn active" data-tab="craft">Craft Gear &amp; Glider</button>
+            <button class="tab-btn" data-tab="stations">Mother Tree Stations</button>
+            <button class="tab-btn" data-tab="stash">Shared Stash</button>
+          </div>
+          <div id="craft-tab-body" class="tab-body"></div>
+        </div>
+      </div>
+
+      <!-- Title & LAN / Cross-Play Lobby Overlay -->
+      <div id="lobby-overlay" class="lobby-overlay">
+        <div class="lobby-card">
+          <div class="lobby-brand">
+            <div class="brand-badge">ANDROID TABLET · PC · LAN &amp; CROSS-PLAY</div>
+            <h1>CANOPY</h1>
+            <p class="tagline">ABOVE THE ROT — SURVIVE THE TREETOPS</p>
+          </div>
+
+          <div class="lobby-grid">
+            <div class="lobby-col">
+              <label class="field">
+                <span>Survivor Name</span>
+                <input id="input-name" type="text" maxlength="18" value="Ranger" placeholder="Your name" />
+              </label>
+
+              <div class="mode-section">
+                <h3>Single-Player</h3>
+                <div class="btn-stack">
+                  <button id="btn-play-solo" class="primary-cta">🌲 Play Solo Expedition</button>
+                  <button id="btn-resume-solo" class="secondary-cta hidden">▶ Resume Saved Canopy</button>
+                </div>
+              </div>
+
+              <div class="mode-section">
+                <h3>LAN &amp; Cross-Play Co-op (Room Code)</h3>
+                <label class="field compact">
+                  <span>Server Address (LAN Wi-Fi IP or Cloud Relay URL)</span>
+                  <input id="input-server-url" type="text" placeholder="ws://192.168.1.50:8787" />
+                </label>
+                <div class="coop-row">
+                  <button id="btn-host-coop" class="accent-cta">📡 Host Room</button>
+                  <div class="join-group">
+                    <input
+                      id="input-room-code"
+                      type="text"
+                      maxlength="7"
+                      placeholder="K7M-4PX"
+                      class="code-input"
+                    />
+                    <button id="btn-join-coop" class="secondary-cta">Join</button>
+                  </div>
+                </div>
+                <div id="lobby-status" class="lobby-status"></div>
+              </div>
+            </div>
+
+            <div class="lobby-col guide-col">
+              <h3>Simple Controls &amp; 1–9 Hotbar</h3>
+              <ul class="guide-list">
+                <li>
+                  <strong>Move &amp; Look</strong> — <code>WASD</code> + Mouse (click screen to aim, <code>Esc</code> for Menu). On tablets: Left Stick + Swipe to Look.
+                </li>
+                <li>
+                  <strong>Hotbar <code>1–9</code> (or Scroll Wheel)</strong> — Pick Hands (<code>1</code>), Wood Blocks (<code>2</code>), Barricades (<code>3</code>), Rope Bridge (<code>4</code>), Zipline (<code>5</code>), Glider/Perch (<code>6</code>), Decoy (<code>7</code>), Food (<code>8</code>), Water/Medkit (<code>9</code>).
+                </li>
+                <li>
+                  <strong>Two Simple Actions</strong> — <em>Left-Click</em> (Gather / Break / Shove) and <em>Right-Click</em> or <code>E</code> (Place Block / Build Link / Ride Zipline / Eat).
+                </li>
+                <li>
+                  <strong>Camera &amp; Crafting</strong> — Press <code>V</code> (or <code>🎥</code>) to switch between Roblox 3rd-Person, First-Person, and Overview. Press <code>C</code> to craft Hang Gliders &amp; Stations!
+                </li>
+              </ul>
+
+              <div id="update-banner" class="update-banner hidden">
+                <div id="update-banner-text" class="update-text">✨ Update available!</div>
+                <button id="btn-apply-update" class="mini-cta" type="button">Update</button>
+              </div>
+
+              <div id="desktop-lan-box" class="desktop-lan-box hidden">
+                <div class="desktop-lan-row">
+                  <span id="desktop-lan-status">Built-in Wi-Fi LAN Server: Stopped</span>
+                  <button id="btn-toggle-desktop-lan" class="secondary-cta small-btn" type="button">
+                    📡 Start Built-In LAN Server
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lobby-footer">
+            <span id="version-badge" class="version-badge">v0.1.0 · Offline Ready</span>
+            <div class="lobby-footer-actions">
+              <button id="btn-install-pwa" class="footer-btn install hidden" type="button">
+                📲 Install Offline App
+              </button>
+              <button id="btn-check-updates" class="footer-btn" type="button">
+                🔄 Check Updates
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
