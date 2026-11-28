@@ -8,11 +8,13 @@
   "scripts": {
     "dev": "concurrently -n SERVER,CLIENT -c green,cyan \"npm run dev -w @canopy/server\" \"npm run dev -w @canopy/client\"",
     "build": "npm run build -w @canopy/shared && npm run build -w @canopy/server && npm run build -w @canopy/client",
-    "typecheck": "npm run typecheck -w @canopy/shared && npm run typecheck -w @canopy/server && npm run typecheck -w @canopy/client",
+    "typecheck": "npm run build -w @canopy/shared && npm run typecheck -w @canopy/shared && npm run typecheck -w @canopy/server && npm run typecheck -w @canopy/client",
     "test": "vitest run",
     "icons:generate": "node scripts/generate-icons.mjs",
     "version:bump": "node scripts/bump-version.mjs",
-    "cap:sync": "npm run build -w @canopy/shared && npm run build -w @canopy/client && npm run cap:sync -w @canopy/client"
+    "cap:sync": "npm run build -w @canopy/shared && npm run build -w @canopy/client && npm run cap:sync -w @canopy/client",
+    "build:apk": "node scripts/build-apk.mjs",
+    "build:exe": "npm run build:win -w @canopy/desktop"
   },
   "devDependencies": {
     "concurrently": "^9.1.2",

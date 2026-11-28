@@ -130,13 +130,16 @@ export async function createCanopyServer(
   };
 }
 
-// Direct CLI entry point
-const isMain =
-  process.argv[1] &&
-  path.resolve(fileURLToPath(import.meta.url)) === path.resolve(process.argv[1]);
+// Direct CLI entry point (guarded so CJS desktop bundles import cleanly without auto-starting)
+const metaUrl = typeof import.meta !== 'undefined' ? import.meta.url : undefined;
+const isMain = Boolean(
+  metaUrl &&
+    process.argv[1] &&
+    path.resolve(fileURLToPath(metaUrl)) === path.resolve(process.argv[1]),
+);
 
-if (isMain) {
-  const saveDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../data/rooms');
+if (isMain && metaUrl) {
+  const saveDir = path.resolve(path.dirname(fileURLToPath(metaUrl)), '../data/rooms');
   createCanopyServer({ saveDir })
     .then((server) => {
       console.log(`\n🌲 Canopy: Above the Rot — LAN & Cross-Play Server`);

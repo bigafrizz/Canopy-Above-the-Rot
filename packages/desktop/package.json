@@ -1,0 +1,45 @@
+{
+  "name": "@canopy/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "author": "BigAFrizz",
+  "description": "Canopy: Above the Rot — Offline Windows Desktop App with Built-In LAN Co-op Server",
+  "main": "main.cjs",
+  "scripts": {
+    "prepare:bundle": "node ../../scripts/prepare-desktop.mjs",
+    "start": "npm run prepare:bundle && electron .",
+    "build:win": "node ../../scripts/build-exe.mjs"
+  },
+  "devDependencies": {
+    "electron": "33.4.11",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.canopy.survivors.desktop",
+    "productName": "Canopy Above the Rot",
+    "electronVersion": "33.4.11",
+    "electronDist": "../../node_modules/electron/dist",
+    "npmRebuild": false,
+    "nodeGypRebuild": false,
+    "buildDependenciesFromSource": false,
+    "directories": {
+      "output": "../../release"
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "dist/**/*",
+      "package.json",
+      "!node_modules/**"
+    ],
+    "win": {
+      "signAndEditExecutable": false,
+      "target": [
+        "portable"
+      ]
+    },
+    "portable": {
+      "artifactName": "Canopy-Above-the-Rot-Windows.exe"
+    }
+  }
+}
